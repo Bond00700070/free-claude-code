@@ -41,6 +41,7 @@ Free Claude Code routes Anthropic Messages API traffic from Claude Code to NVIDI
 - Per-model routing: send Opus, Sonnet, Haiku, and fallback traffic to different providers.
 - Native Claude Code `/model` picker support through the proxy's `/v1/models` endpoint.
 - Streaming, tool use, reasoning/thinking block handling, and local request optimizations.
+- Built-in [browser chat UI](#browser-chat-ui) at `/ui/` for using the proxy without Claude Code or any CLI.
 - Optional Discord or Telegram bot wrapper for remote coding sessions.
 - Optional voice-note transcription through local Whisper or NVIDIA NIM.
 
@@ -257,6 +258,17 @@ MODEL="nvidia_nim/z-ai/glm4.7"
 </details>
 
 ## Connect Claude Code
+
+### Browser Chat UI
+
+The proxy ships a built-in single-page chat client at [`http://localhost:8082/ui/`](http://localhost:8082/ui/). It uses the same `/v1/models` and `/v1/messages` endpoints as Claude Code, so any provider configured in `.env` is immediately usable from a browser without installing the CLI.
+
+- Pick a model from the dropdown (populated from `/v1/models`).
+- Optionally set a system prompt, max tokens, and temperature.
+- Paste your `ANTHROPIC_AUTH_TOKEN` value into the `x-api-key` field if the proxy has one configured. Leave blank when `ANTHROPIC_AUTH_TOKEN` is empty.
+- Streaming responses are rendered live; the chat history is kept in memory until you click **New chat**.
+
+Sidebar values (API key, model, system prompt, max tokens, temperature) persist in `localStorage`. The page itself loads without auth so you can always reach the login form; only the underlying API calls are auth-gated.
 
 ### Claude Code CLI
 

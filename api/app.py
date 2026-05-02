@@ -2,12 +2,14 @@
 
 import traceback
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from loguru import logger
 from starlette.types import Receive, Scope, Send
 
@@ -18,6 +20,10 @@ from providers.exceptions import ProviderError
 from .routes import router
 from .runtime import AppRuntime, startup_failure_message
 from .validation_log import summarize_request_validation_body
+
+# Static assets for the browser chat UI live next to the api package so they
+# are packaged automatically with the wheel build.
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
 @asynccontextmanager
@@ -96,6 +102,16 @@ def create_app(*, lifespan_enabled: bool = True) -> FastAPI:
 
     # Register routes
     app.include_router(router)
+
+    # Mount the browser chat UI. Static files are served without auth so the
+    # page can load; the JS calls /v1/messages and /v1/models which still go
+    # through `require_api_key`.
+    if STATIC_DIR.is_dir():
+        app.mount(
+            "/ui",
+            StaticFiles(directory=STATIC_DIR, html=True),
+            name="ui",
+        )
 
     # Exception handlers
     @app.exception_handler(RequestValidationError)
